@@ -1,26 +1,240 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: #f8f5ee;
+  --color-linen: #eae4d7;
+  --color-espresso: #2b1b17;
+  --color-ink: #1e1410;
+  --color-berry: #9e1d28;
+  --color-mango: #d98a16;
+  --color-pistachio: #3f583a;
+  --color-tiger: #8a331f;
+
+  --font-display: var(--font-bodoni-moda), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .receipt-perforated-top {
+    position: relative;
+  }
+
+  .receipt-perforated-top::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -6px;
+    height: 6px;
+    background: conic-gradient(from 135deg at 50% 0%,
+        var(--receipt-bg, #f8f5ee) 90deg,
+        transparent 0) 0 0 / 12px 6px repeat-x;
+  }
+
+  /* ==========================================================================
+   FOLD Motion Pass — Step 7
+   ========================================================================== */
+
+  :root {
+    --fold-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --fold-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @keyframes fold-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fold-photo-settle {
+    from {
+      transform: scale(1.035);
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fold-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fold-bag-bump {
+    0% {
+      transform: scale(1);
+    }
+
+    40% {
+      transform: scale(1.08);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fold-nudge {
+
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    25% {
+      transform: translateX(-4px);
+    }
+
+    65% {
+      transform: translateX(4px);
+    }
+  }
+
+  .fold-rise {
+    animation: fold-rise 0.55s var(--fold-ease-out) both;
+  }
+
+  .fold-photo-settle {
+    animation: fold-photo-settle 0.85s var(--fold-ease-out) both;
+  }
+
+  .fold-fade-in {
+    animation: fold-fade-in 0.24s ease-out both;
+  }
+
+  .fold-bag-bump {
+    animation: fold-bag-bump 0.32s var(--fold-ease-out) both;
+  }
+
+  .fold-nudge {
+    animation: fold-nudge 0.28s ease-in-out both;
+  }
+
+  /* Below-the-fold editorial reveal */
+  .fold-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s var(--fold-ease-out),
+      transform 0.6s var(--fold-ease-out);
+    will-change: opacity, transform;
+  }
+
+  .fold-reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Receipt drawer open/close (delayed visibility keeps exit slide visible) */
+  .fold-drawer-root {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0ms linear 260ms;
+  }
+
+  .fold-drawer-root[data-open="true"] {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0ms linear 0ms;
+  }
+
+  .fold-drawer-scrim {
+    opacity: 0;
+    transition: opacity 220ms ease-in;
+  }
+
+  .fold-drawer-root[data-open="true"] .fold-drawer-scrim {
+    opacity: 1;
+    transition: opacity 260ms var(--fold-ease-out);
+  }
+
+  .fold-drawer-panel {
+    transform: translateX(100%);
+    transition: transform 240ms var(--fold-ease-in);
+    will-change: transform;
+  }
+
+  .fold-drawer-root[data-open="true"] .fold-drawer-panel {
+    transform: translateX(0);
+    transition: transform 320ms var(--fold-ease-out);
+  }
+
+  .fold-drawer-slip {
+    opacity: 0.92;
+    transform: translateY(10px);
+    transition:
+      opacity 200ms ease-in,
+      transform 200ms ease-in;
+  }
+
+  .fold-drawer-root[data-open="true"] .fold-drawer-slip {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 340ms var(--fold-ease-out) 80ms,
+      transform 380ms var(--fold-ease-out) 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .fold-rise,
+    .fold-photo-settle,
+    .fold-fade-in,
+    .fold-bag-bump,
+    .fold-nudge {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .fold-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .fold-drawer-root,
+    .fold-drawer-scrim,
+    .fold-drawer-panel,
+    .fold-drawer-slip {
+      transition: none !important;
+    }
+  }
 }
