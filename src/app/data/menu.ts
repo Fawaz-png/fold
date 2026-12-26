@@ -150,7 +150,7 @@ export const FLAVORS: Flavor[] = [
             "Oat crumble",
         ],
         allergens: ["Dairy", "Tree nuts"],
-        image: "/images/pistachio-milk.jpeg",
+        image: "/images/pistachio-milk.mp4",
         blockColor: "#3F583A",
         inkColor: "#F8F5EE",
         borderColor: "rgba(248, 245, 238, 0.35)",
